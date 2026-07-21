@@ -4,10 +4,6 @@
 
 **It can render a course beautifully and excellently.**
 
-Look!
-
-![Image](image.png)
-
 As far as I can see, No one project is free and opened to build a course and render the project. So I create this project.
 
 Welcome to improve this project together.
