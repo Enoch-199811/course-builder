@@ -1,6 +1,6 @@
 <template>
     <div class="module-selector">
-        <h2 class="selector-title">🌊 请选择一个模块</h2>
+        <h2 class="selector-title">{{ t("app.select_module") }}</h2>
         <div class="module-wave">
             <div
                 v-for="(mod, index) in modules"
@@ -29,6 +29,7 @@
 
 <script>
 import { resolveIconPath } from "../utils/courseParser.js";
+import { t } from "../utils/i18n.js";
 
 export default {
     name: "ModuleSelector",
@@ -40,10 +41,10 @@ export default {
     },
     emits: ["select-module"],
     methods: {
+        t,
         cardStyle(index) {
-            // 波浪效果：每个卡片有不同的偏移和延迟
-            const offset =
-                index % 2 === 0 ? "translateY(0)" : "translateY(-8px)";
+            // Wave effect: each card has different offset and delay
+            const offset = index % 2 === 0 ? "translateY(0)" : "translateY(-8px)";
             const delay = index * 0.1;
             return {
                 animationDelay: `${delay}s`,

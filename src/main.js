@@ -1,4 +1,11 @@
-import { createApp } from "vue";
-import App from "./App.vue";
+import { createApp } from 'vue';
+import App from './App.vue';
+import { initI18n } from './utils/i18n.js';
 
-createApp(App).mount("#app");
+async function bootstrap() {
+    await initI18n();
+    const app = createApp(App);
+    app.mount('#app');
+}
+
+bootstrap();

@@ -1,28 +1,47 @@
 <template>
     <div class="app">
         <header class="app-header">
-            <h1>📚 {{ courseTitle || "通用教程渲染器" }}</h1>
+            <h1>📚 {{ courseTitle || t("app.title") }}</h1>
+            <div class="header-actions">
+                <!-- Language switcher -->
+                <div class="lang-switcher">
+                    <button class="lang-btn" @click="showLangMenu = !showLangMenu">
+                        🌐 {{ currentLangDisplay }}
+                    </button>
+                    <div v-if="showLangMenu" class="lang-dropdown" @mouseleave="showLangMenu = false">
+                        <button
+                            v-for="lang in supportedLocales"
+                            :key="lang.code"
+                            class="lang-option"
+                            :class="{ active: i18nState.locale === lang.code }"
+                            @click="changeLanguage(lang.code)"
+                        >
+                            {{ lang.name }}
+                        </button>
+                    </div>
+                </div>
+            </div>
         </header>
 
         <main class="app-main">
-            <!-- 加载中 -->
+            <!-- Loading -->
             <div v-if="loading" class="loading">
-                <p>加载中...</p>
+                <p>{{ t("app.loading") }}</p>
             </div>
 
-            <!-- 错误提示 -->
+            <!-- Error -->
             <div v-else-if="error" class="error">
                 <p>❌ {{ error }}</p>
             </div>
 
-            <!-- Module 选择界面（波浪式） -->
+            <!-- Module selection (wave-style) -->
             <ModuleSelector
                 v-else-if="modules.length > 0 && !currentModule"
                 :modules="modules"
                 @select-module="enterModule"
             />
 
-            <!-- 课程渲染界面 -->
+            <!-- Course rendering -->
             <LessonRenderer
                 v-else-if="currentModule && currentLesson !== null"
                 :module-name="currentModule.name"
@@ -40,6 +59,12 @@
 
 <script>
 import { loadCourseByConf, getCurCourseFromURL } from "./utils/courseParser.js";
+import {
+    t,
+    switchLocale,
+    state as i18nState,
+    getSupportedLocales,
+} from "./utils/i18n.js";
 import ModuleSelector from "./components/ModuleSelector.vue";
 import LessonRenderer from "./components/LessonRenderer.vue";
 
@@ -57,9 +82,29 @@ export default {
             error: null,
             currentModule: null,
             currentLesson: null,
+            showLangMenu: false,
         };
     },
+    computed: {
+        supportedLocales() {
+            return getSupportedLocales();
+        },
+        currentLangDisplay() {
+            const found = this.supportedLocales.find(
+                (l) => l.code === i18nState.locale,
+            );
+            return found ? found.name : i18nState.locale;
+        },
+        i18nState() {
+            return i18nState;
+        },
+    },
     methods: {
+        t,
+        async changeLanguage(locale) {
+            await switchLocale(locale);
+            this.showLangMenu = false;
+        },
         async loadCourse(confPath) {
             this.loading = true;
             this.error = null;
@@ -72,7 +117,7 @@ export default {
                 this.courseTitle = conf.name || confPath;
                 this.modules = modules;
             } catch (err) {
-                this.error = `加载教程失败: ${err.message}`;
+                this.error = `${t("app.load_failed")}: ${err.message}`;
             } finally {
                 this.loading = false;
             }
@@ -85,14 +130,11 @@ export default {
             this.currentLesson = null;
         },
         prevLesson() {
-            if (this.currentLesson > 0) {
-                this.currentLesson--;
-            }
+            if (this.currentLesson > 0) this.currentLesson--;
         },
         nextLesson() {
-            if (this.currentLesson < this.currentModule.content.length - 1) {
+            if (this.currentLesson < this.currentModule.content.length - 1)
                 this.currentLesson++;
-            }
         },
         finishModule() {
             this.currentModule = null;
@@ -104,8 +146,7 @@ export default {
         if (confPath) {
             this.loadCourse(confPath);
         } else {
-            this.error =
-                "请通过 URL 参数指定课程，例如: ?curCourse=samples/sample1/conf.json";
+            this.error = t("app.error_url_param");
         }
     },
 };
@@ -133,18 +174,89 @@ body {
 }
 
 .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     margin-bottom: 30px;
     padding: 20px;
     background: rgba(255, 255, 255, 0.9);
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    position: relative;
 }
 
 .app-header h1 {
     font-size: 28px;
-    margin-bottom: 16px;
     color: #5a3d8a;
+    flex: 1;
+}
+
+.header-actions {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lang-switcher {
+    position: relative;
+    display: inline-block;
+}
+
+.lang-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.lang-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.lang-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    z-index: 100;
+    min-width: 140px;
+    animation: fadeInDown 0.2s ease-out;
+}
+
+.lang-option {
+    display: block;
+    width: 100%;
+    padding: 10px 18px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+    transition: background 0.2s;
+    font-family: inherit;
+    color: #333;
+}
+
+.lang-option:hover {
+    background: #f0f0ff;
+}
+
+.lang-option.active {
+    background: #e8e8ff;
+    color: #5a3d8a;
+    font-weight: 600;
 }
 
 .loading,
@@ -158,5 +270,16 @@ body {
 
 .error {
     color: #d32f2f;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 </style>

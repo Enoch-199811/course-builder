@@ -1,9 +1,9 @@
 <template>
     <div class="shower-renderer">
-        <!-- 知识型 shower -->
+        <!-- Knowledge shower -->
         <div v-if="shower.type === 'knowledge'" class="shower knowledge-shower">
             <div class="shower-header">
-                <span class="badge badge-knowledge">📖 知识</span>
+                <span class="badge badge-knowledge">{{ t("shower.knowledge_badge") }}</span>
                 <h2 class="shower-name">{{ shower.name }}</h2>
             </div>
             <div class="knowledge-content">
@@ -16,26 +16,20 @@
             </div>
         </div>
 
-        <!-- 问题型 shower -->
-        <div
-            v-else-if="shower.type === 'question'"
-            class="shower question-shower"
-        >
+        <!-- Question shower -->
+        <div v-else-if="shower.type === 'question'" class="shower question-shower">
             <div class="shower-header">
-                <span class="badge badge-question">❓ 问题</span>
+                <span class="badge badge-question">{{ t("shower.question_badge") }}</span>
             </div>
             <div class="question-content">
-                <p
-                    class="question-text"
-                    v-html="renderMarkdown(shower.question)"
-                ></p>
+                <p class="question-text" v-html="renderMarkdown(shower.question)"></p>
 
                 <div class="answer-area">
                     <input
                         v-model="userAnswer"
                         type="text"
                         class="answer-input"
-                        placeholder="请输入你的答案..."
+                        :placeholder="t('shower.input_placeholder')"
                         @keyup.enter="checkAnswer"
                         :disabled="answered"
                     />
@@ -44,57 +38,45 @@
                         @click="checkAnswer"
                         :disabled="answered || !userAnswer.trim()"
                     >
-                        确认
+                        {{ t("shower.confirm") }}
                     </button>
                 </div>
 
-                <!-- 回答结果反馈 -->
-                <div
-                    v-if="answered"
-                    class="answer-feedback"
-                    :class="isCorrect ? 'correct' : 'wrong'"
-                >
-                    <div class="feedback-icon">
-                        {{ isCorrect ? "✅" : "❌" }}
-                    </div>
+                <!-- Answer feedback -->
+                <div v-if="answered" class="answer-feedback" :class="isCorrect ? 'correct' : 'wrong'">
+                    <div class="feedback-icon">{{ isCorrect ? "✅" : "❌" }}</div>
                     <div class="feedback-text">
                         <p v-if="isCorrect">
-                            <strong>回答正确！</strong>
-                            {{ shower.explaination || "恭喜你！" }}
+                            <span v-html="t('shower.correct_feedback')"></span>
+                            {{ shower.explaination || t("shower.congratulations") }}
                         </p>
                         <p v-else>
-                            <strong>回答错误。</strong>
-                            正确答案是：<span class="correct-answer">{{
-                                shower.answer
-                            }}</span>
+                            <span v-html="t('shower.wrong_feedback')"></span>
+                            {{ t("shower.correct_answer_label") }}<span class="correct-answer">{{ shower.answer }}</span>
                         </p>
                     </div>
-                    <div
-                        v-if="!isCorrect && shower.explaination"
-                        class="explaination"
-                    >
+                    <div v-if="!isCorrect && shower.explaination" class="explaination">
                         {{ shower.explaination }}
                     </div>
                 </div>
 
-                <!-- 跳过按钮（如果未回答） -->
+                <!-- Skip button (if not answered) -->
                 <div v-if="!answered" class="skip-area">
-                    <button class="btn btn-skip" @click="skipQuestion">
-                        跳过此题 →
-                    </button>
+                    <button class="btn btn-skip" @click="skipQuestion">{{ t("shower.skip") }}</button>
                 </div>
             </div>
         </div>
 
-        <!-- 未知类型 -->
+        <!-- Unknown type -->
         <div v-else class="shower unknown-shower">
-            <p>⚠️ 未知的 shower 类型：{{ shower.type }}</p>
+            <p>{{ t("shower.unknown_type", { type: shower.type }) }}</p>
         </div>
     </div>
 </template>
 
 <script>
 import { renderMarkdown } from "../utils/courseParser.js";
+import { t } from "../utils/i18n.js";
 
 export default {
     name: "ShowerRenderer",
@@ -111,10 +93,11 @@ export default {
         };
     },
     methods: {
+        t,
         renderMarkdown,
         checkAnswer() {
             if (!this.userAnswer.trim()) return;
-            // 标准化比较：去掉前后空格，忽略大小写
+            // Normalize comparison: trim whitespace, ignore case
             const userAns = this.userAnswer.trim().toLowerCase();
             const correctAns = String(this.shower.answer).trim().toLowerCase();
             this.isCorrect = userAns === correctAns;
@@ -127,7 +110,7 @@ export default {
     },
     watch: {
         shower() {
-            // 切换 shower 时重置状态
+            // Reset state when switching showers
             this.userAnswer = "";
             this.answered = false;
             this.isCorrect = false;
@@ -184,7 +167,6 @@ export default {
     color: #333;
 }
 
-/* 知识内容样式 */
 .knowledge-content {
     line-height: 1.8;
     font-size: 16px;
@@ -212,7 +194,6 @@ export default {
     color: #5a3d8a;
 }
 
-/* 问题内容样式 */
 .question-content {
     display: flex;
     flex-direction: column;

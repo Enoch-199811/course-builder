@@ -1,52 +1,43 @@
 <template>
     <div class="lesson-renderer">
-        <!-- 头部导航 -->
+        <!-- Header navigation -->
         <div class="lesson-header">
             <button class="btn btn-back" @click="$emit('back')">
-                ← 返回模块列表
+                ← {{ t("lesson.back_to_module") }}
             </button>
             <div class="lesson-progress">
                 <span class="progress-text">
-                    第 {{ lessonIndex + 1 }} 课 / 共 {{ totalLessons }} 课
+                    {{ t("lesson.lesson_x_of_y", { index: lessonIndex + 1, total: totalLessons }) }}
                 </span>
                 <div class="progress-bar">
-                    <div
-                        class="progress-fill"
-                        :style="{ width: progressPercent + '%' }"
-                    ></div>
+                    <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
                 </div>
             </div>
             <div class="module-name-display">📖 {{ moduleName }}</div>
         </div>
 
-        <!-- 主体内容区域（切换页面） -->
+        <!-- Main content area (page switching) -->
         <div class="content-area">
-            <!-- 头头页：课的 Introduction -->
+            <!-- Intro page: lesson introduction -->
             <div v-if="currentPage === 'intro'" class="page intro-page">
                 <div class="page-card intro-card">
                     <div class="intro-icon">
                         <img
                             v-if="lesson.icon"
                             :src="resolveIconPath(lesson.icon)"
-                            :alt="'第' + (lessonIndex + 1) + '课'"
+                            :alt="t('lesson.intro_title', { index: lessonIndex + 1 })"
                         />
-                        <span v-else class="icon-placeholder">
-                            {{ lessonIndex + 1 }}
-                        </span>
+                        <span v-else class="icon-placeholder">{{ lessonIndex + 1 }}</span>
                     </div>
                     <h2 class="intro-title">{{ lesson.introduction }}</h2>
-                    <p class="intro-hint">
-                        准备好了吗？点击下方按钮开始学习 👇
-                    </p>
+                    <p class="intro-hint">{{ t("lesson.ready_hint") }}</p>
                 </div>
                 <div class="nav-buttons">
-                    <button class="btn btn-start" @click="goToFirstShower">
-                        开始学习 →
-                    </button>
+                    <button class="btn btn-start" @click="goToFirstShower">{{ t("lesson.start_learning") }}</button>
                 </div>
             </div>
 
-            <!-- Shower 页 -->
+            <!-- Shower page -->
             <div v-else class="page shower-page">
                 <ShowerRenderer
                     :shower="currentShower"
@@ -55,29 +46,15 @@
                     :key="showerKey"
                 />
                 <div class="nav-buttons">
-                    <button
-                        class="btn btn-nav"
-                        :disabled="showerIndex <= 0"
-                        @click="prevShower"
-                    >
-                        ← 上一页
+                    <button class="btn btn-nav" :disabled="showerIndex <= 0" @click="prevShower">
+                        ← {{ t("lesson.previous_page") }}
                     </button>
-                    <span class="page-indicator">
-                        {{ showerIndex + 1 }} / {{ totalShowers }}
-                    </span>
-                    <button
-                        v-if="!isLastShower"
-                        class="btn btn-nav btn-next"
-                        @click="nextShower"
-                    >
-                        下一页 →
+                    <span class="page-indicator">{{ showerIndex + 1 }} / {{ totalShowers }}</span>
+                    <button v-if="!isLastShower" class="btn btn-nav btn-next" @click="nextShower">
+                        {{ t("lesson.next_page") }}
                     </button>
-                    <button
-                        v-else
-                        class="btn btn-nav btn-finish"
-                        @click="goToNextLesson"
-                    >
-                        {{ isLastLesson ? "🎉 完成本模块" : "下一课 →" }}
+                    <button v-else class="btn btn-nav btn-finish" @click="goToNextLesson">
+                        {{ isLastLesson ? t("lesson.complete_module") : t("lesson.next_lesson") }}
                     </button>
                 </div>
             </div>
@@ -88,6 +65,7 @@
 <script>
 import ShowerRenderer from "./ShowerRenderer.vue";
 import { resolveIconPath } from "../utils/courseParser.js";
+import { t } from "../utils/i18n.js";
 
 export default {
     name: "LessonRenderer",
@@ -105,7 +83,7 @@ export default {
         return {
             currentPage: "intro", // 'intro' | 'shower'
             showerIndex: 0,
-            showerKey: 0, // 强制重新渲染 ShowerRenderer
+            showerKey: 0, // Force ShowerRenderer re-render
         };
     },
     computed: {
@@ -129,6 +107,7 @@ export default {
         },
     },
     methods: {
+        t,
         resolveIconPath,
         goToFirstShower() {
             this.showerIndex = 0;
@@ -159,7 +138,7 @@ export default {
     },
     watch: {
         lesson() {
-            // 切换课程时重置到 intro 页
+            // Reset to intro page when switching lessons
             this.currentPage = "intro";
             this.showerIndex = 0;
             this.showerKey++;
@@ -232,7 +211,7 @@ export default {
     flex-direction: column;
 }
 
-/* 头头页样式 */
+/* Intro page styles */
 .intro-page {
     align-items: center;
     justify-content: center;
@@ -282,7 +261,7 @@ export default {
     font-size: 14px;
 }
 
-/* Shower 页 */
+/* Shower page */
 .shower-page {
     animation: fadeInUp 0.4s ease-out;
 }
@@ -304,7 +283,7 @@ export default {
     border-radius: 20px;
 }
 
-/* 按钮通用样式 */
+/* Common button styles */
 .btn {
     padding: 10px 24px;
     border: none;
