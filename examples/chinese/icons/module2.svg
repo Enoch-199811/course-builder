@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+  <rect width="200" height="120" fill="#e3f2fd" stroke="#1976d2" stroke-width="3" rx="10" />
+  <text x="100" y="72" font-family="Arial, sans-serif" font-size="36" fill="#0d47a1" text-anchor="middle" font-weight="bold">Module 2</text>
+</svg>
