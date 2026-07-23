@@ -43,7 +43,9 @@
                     :shower="currentShower"
                     :shower-index="showerIndex"
                     :total-showers="totalShowers"
+                    :score-per-correct="scorePerCorrect"
                     :key="showerKey"
+                    @score-changed="(s) => $emit('score-changed', s)"
                 />
                 <div class="nav-buttons">
                     <button class="btn btn-nav" :disabled="showerIndex <= 0" @click="prevShower">
@@ -77,8 +79,9 @@ export default {
         lesson: { type: Object, required: true },
         lessonIndex: { type: Number, required: true },
         totalLessons: { type: Number, required: true },
+        scorePerCorrect: { type: Number, default: 5 },
     },
-    emits: ["back", "prev-lesson", "next-lesson", "finish"],
+    emits: ["back", "prev-lesson", "next-lesson", "finish", "score-changed"],
     data() {
         return {
             currentPage: "intro", // 'intro' | 'shower'

@@ -31,6 +31,18 @@
         "skip": "跳過此題 →",
         "unknown_type": "⚠️ 未知的 shower 類型：{type}"
     },
+    "reward": {
+        "display": "🏆 分數：{score}",
+        "title_display": "稱號：{title}",
+        "next_title": "下一個：{title}（{score} 分）",
+        "max_rank": "🏆 已達巔峰！",
+        "score_gained": "+{points} 分！",
+        "title_newbie": "新手",
+        "title_apprentice": "學徒",
+        "title_master": "大師",
+        "title_extraordinary": "非凡",
+        "title_superb": "超級"
+    },
     "lang": {
         "zh-CN": "简体中文",
         "en": "English",

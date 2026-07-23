@@ -31,6 +31,18 @@
         "skip": "Skip →",
         "unknown_type": "⚠️ Unknown shower type: {type}"
     },
+    "reward": {
+        "display": "🏆 Score: {score}",
+        "title_display": "Title: {title}",
+        "next_title": "Next: {title} at {score} pts",
+        "max_rank": "🏆 Supreme!",
+        "score_gained": "+{points} pts!",
+        "title_newbie": "Newbie",
+        "title_apprentice": "Apprentice",
+        "title_master": "Master",
+        "title_extraordinary": "Extraordinary",
+        "title_superb": "Superb"
+    },
     "lang": {
         "zh-CN": "简体中文",
         "en": "English",

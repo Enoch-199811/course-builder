@@ -1,5 +1,12 @@
 <template>
     <div class="shower-renderer">
+        <!-- Score popup animation -->
+        <transition name="score-popup">
+            <div v-if="scorePopup" class="score-popup">
+                {{ t("reward.score_gained", { points: scorePerCorrect }) }}
+            </div>
+        </transition>
+
         <!-- Knowledge shower -->
         <div v-if="shower.type === 'knowledge'" class="shower knowledge-shower">
             <div class="shower-header">
@@ -77,6 +84,7 @@
 <script>
 import { renderMarkdown } from "../utils/courseParser.js";
 import { t } from "../utils/i18n.js";
+import { addScore, getScore } from "../utils/reward.js";
 
 export default {
     name: "ShowerRenderer",
@@ -84,12 +92,15 @@ export default {
         shower: { type: Object, required: true },
         showerIndex: { type: Number, required: true },
         totalShowders: { type: Number, required: true },
+        scorePerCorrect: { type: Number, default: 5 },
     },
+    emits: ["score-changed"],
     data() {
         return {
             userAnswer: "",
             answered: false,
             isCorrect: false,
+            scorePopup: false,
         };
     },
     methods: {
@@ -102,6 +113,18 @@ export default {
             const correctAns = String(this.shower.answer).trim().toLowerCase();
             this.isCorrect = userAns === correctAns;
             this.answered = true;
+
+            // Reward: add score on correct answer
+            if (this.isCorrect) {
+                addScore(this.scorePerCorrect);
+                this.$emit("score-changed", getScore());
+
+                // Show popup animation
+                this.scorePopup = true;
+                setTimeout(() => {
+                    this.scorePopup = false;
+                }, 1500);
+            }
         },
         skipQuestion() {
             this.answered = true;
@@ -114,6 +137,7 @@ export default {
             this.userAnswer = "";
             this.answered = false;
             this.isCorrect = false;
+            this.scorePopup = false;
         },
     },
 };
@@ -124,6 +148,41 @@ export default {
     flex: 1;
     display: flex;
     flex-direction: column;
+    position: relative;
+}
+
+/* Score popup */
+.score-popup {
+    position: absolute;
+    top: -10px;
+    right: 20px;
+    background: linear-gradient(135deg, #43e97b, #38f9d7);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(67, 233, 123, 0.4);
+    z-index: 10;
+    animation: popIn 0.3s ease-out;
+}
+
+.score-popup-enter-active {
+    animation: popIn 0.3s ease-out;
+}
+.score-popup-leave-active {
+    animation: popIn 0.3s ease-in reverse;
+}
+
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .shower {

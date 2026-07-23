@@ -23,6 +23,22 @@
             </div>
         </header>
 
+        <!-- Reward bar (score + title) -->
+        <div class="reward-bar">
+            <div class="reward-score">
+                {{ t("reward.display", { score: rewardScore }) }}
+            </div>
+            <div class="reward-title" :title="nextTitleInfo">
+                {{ t("reward.title_display", { title: currentTitleName }) }}
+            </div>
+            <div v-if="nextTitle" class="reward-next">
+                {{ t("reward.next_title", { title: nextTitleDisplay, score: nextTitle.min }) }}
+            </div>
+            <div v-else class="reward-next reward-max">
+                {{ t("reward.max_rank") }}
+            </div>
+        </div>
+
         <main class="app-main">
             <!-- Loading -->
             <div v-if="loading" class="loading">
@@ -48,10 +64,12 @@
                 :lesson="currentModule.content[currentLesson]"
                 :lesson-index="currentLesson"
                 :total-lessons="currentModule.content.length"
+                :score-per-correct="scorePerCorrect"
                 @back="exitLesson"
                 @prev-lesson="prevLesson"
                 @next-lesson="nextLesson"
                 @finish="finishModule"
+                @score-changed="onScoreChanged"
             />
         </main>
     </div>
@@ -65,6 +83,7 @@ import {
     state as i18nState,
     getSupportedLocales,
 } from "./utils/i18n.js";
+import { initReward, getScore, getCurrentTitle, getNextTitle } from "./utils/reward.js";
 import ModuleSelector from "./components/ModuleSelector.vue";
 import LessonRenderer from "./components/LessonRenderer.vue";
 
@@ -83,6 +102,10 @@ export default {
             currentModule: null,
             currentLesson: null,
             showLangMenu: false,
+            rewardScore: 0,
+            currentTitleName: "",
+            nextTitle: null,
+            scorePerCorrect: 5,
         };
     },
     computed: {
@@ -98,12 +121,32 @@ export default {
         i18nState() {
             return i18nState;
         },
+        nextTitleDisplay() {
+            return this.nextTitle && this.nextTitle.key
+                ? t(this.nextTitle.key)
+                : (this.nextTitle ? this.nextTitle.name : "");
+        },
+        nextTitleInfo() {
+            if (this.nextTitle) {
+                return this.t("reward.next_title", {
+                    title: this.nextTitleDisplay,
+                    score: this.nextTitle.min,
+                });
+            }
+            return this.t("reward.max_rank");
+        },
     },
     methods: {
         t,
         async changeLanguage(locale) {
             await switchLocale(locale);
             this.showLangMenu = false;
+        },
+        refreshRewardDisplay() {
+            this.rewardScore = getScore();
+            const title = getCurrentTitle(this.t);
+            this.currentTitleName = title.name;
+            this.nextTitle = getNextTitle();
         },
         async loadCourse(confPath) {
             this.loading = true;
@@ -116,11 +159,27 @@ export default {
                 const { conf, modules } = await loadCourseByConf(confPath);
                 this.courseTitle = conf.name || confPath;
                 this.modules = modules;
+
+                // Initialize reward system with optional custom config from conf.json
+                if (conf.reward) {
+                    this.scorePerCorrect = conf.reward.scorePerCorrect || 5;
+                    initReward(conf.reward);
+                } else {
+                    this.scorePerCorrect = 5;
+                    initReward(null);
+                }
+                this.refreshRewardDisplay();
             } catch (err) {
                 this.error = `${t("app.load_failed")}: ${err.message}`;
             } finally {
                 this.loading = false;
             }
+        },
+        onScoreChanged(newScore) {
+            this.rewardScore = newScore;
+            const title = getCurrentTitle(this.t);
+            this.currentTitleName = title.name;
+            this.nextTitle = getNextTitle();
         },
         enterModule(module) {
             this.currentModule = module;
@@ -178,7 +237,7 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 12px;
     padding: 20px;
     background: rgba(255, 255, 255, 0.9);
     border-radius: 16px;
@@ -256,6 +315,52 @@ body {
 .lang-option.active {
     background: #e8e8ff;
     color: #5a3d8a;
+    font-weight: 600;
+}
+
+/* Reward bar */
+.reward-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.reward-score {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f57c00;
+    background: #fff3e0;
+    padding: 4px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.reward-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #5a3d8a;
+    background: #e8e8ff;
+    padding: 4px 14px;
+    border-radius: 20px;
+    cursor: help;
+    white-space: nowrap;
+}
+
+.reward-next {
+    font-size: 13px;
+    color: #999;
+    white-space: nowrap;
+}
+
+.reward-max {
+    color: #f57c00;
     font-weight: 600;
 }
 
