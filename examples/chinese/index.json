@@ -1,0 +1,65 @@
+[
+    {
+        "name": "M1",
+        "introduction": [
+            "We'll learn subtracting and adding.",
+            "Subtracting and adding is one of the most important parts of basic math."
+        ],
+        "content": [
+            {
+                "name": "Basic adding",
+                "introduction": [
+                    "We'll learn basic adding.",
+                    "Start with single-digit numbers."
+                ],
+                "content": [
+                    {
+                        "type": "knowledge",
+                        "content": [
+                            "Addition means combining two or more numbers.",
+                            "The symbol for addition is +.",
+                            "Example: 1 + 1 = 2"
+                        ]
+                    },
+                    {
+                        "type": "question",
+                        "question": "1 + 1 = ()",
+                        "answer": "2"
+                    },
+                    {
+                        "type": "question",
+                        "question": "2 + 3 = ()",
+                        "answer": "5"
+                    }
+                ]
+            },
+            {
+                "name": "Basic subtracting",
+                "introduction": [
+                    "We'll learn basic subtracting.",
+                    "Subtraction is taking away one number from another."
+                ],
+                "content": [
+                    {
+                        "type": "knowledge",
+                        "content": [
+                            "Subtraction means taking away one number from another.",
+                            "The symbol for subtraction is -.",
+                            "Example: 3 - 1 = 2"
+                        ]
+                    },
+                    {
+                        "type": "question",
+                        "question": "3 - 1 = ()",
+                        "answer": "2"
+                    },
+                    {
+                        "type": "question",
+                        "question": "5 - 2 = ()",
+                        "answer": "3"
+                    }
+                ]
+            }
+        ]
+    }
+]

@@ -3,7 +3,6 @@
         <header class="app-header">
             <h1>📚 {{ courseTitle || t("app.title") }}</h1>
             <div class="header-actions">
-                <!-- Language switcher -->
                 <div class="lang-switcher">
                     <button class="lang-btn" @click="showLangMenu = !showLangMenu">
                         🌐 {{ currentLangDisplay }}
@@ -23,7 +22,7 @@
             </div>
         </header>
 
-        <!-- Reward bar (score + title) -->
+        <!-- Reward bar -->
         <div class="reward-bar">
             <div class="reward-score">
                 {{ t("reward.display", { score: rewardScore }) }}
@@ -50,24 +49,21 @@
                 <p>❌ {{ error }}</p>
             </div>
 
-            <!-- Module selection (wave-style) -->
+            <!-- Module selection -->
             <ModuleSelector
                 v-else-if="modules.length > 0 && !currentModule"
                 :modules="modules"
                 @select-module="enterModule"
             />
 
-            <!-- Course rendering -->
+            <!-- Level & lesson rendering -->
             <LessonRenderer
-                v-else-if="currentModule && currentLesson !== null"
+                v-else-if="currentModule && currentModule.content"
                 :module-name="currentModule.name"
-                :lesson="currentModule.content[currentLesson]"
-                :lesson-index="currentLesson"
-                :total-lessons="currentModule.content.length"
+                :module-introduction="currentModule.introduction || []"
+                :levels="currentModule.content"
                 :score-per-correct="scorePerCorrect"
-                @back="exitLesson"
-                @prev-lesson="prevLesson"
-                @next-lesson="nextLesson"
+                @back="exitModule"
                 @finish="finishModule"
                 @score-changed="onScoreChanged"
             />
@@ -100,7 +96,6 @@ export default {
             loading: false,
             error: null,
             currentModule: null,
-            currentLesson: null,
             showLangMenu: false,
             rewardScore: 0,
             currentTitleName: "",
@@ -152,7 +147,6 @@ export default {
             this.loading = true;
             this.error = null;
             this.currentModule = null;
-            this.currentLesson = null;
             this.modules = [];
             this.courseTitle = "";
             try {
@@ -160,14 +154,12 @@ export default {
                 this.courseTitle = conf.name || confPath;
                 this.modules = modules;
 
-                // Initialize reward system with optional custom config from conf.json
-                if (conf.reward) {
-                    this.scorePerCorrect = conf.reward.scorePerCorrect || 5;
-                    initReward(conf.reward);
-                } else {
-                    this.scorePerCorrect = 5;
-                    initReward(null);
-                }
+                // encourge = points per correct answer (default 5)
+                this.scorePerCorrect = (conf.encourge && conf.encourge > 0)
+                    ? conf.encourge : 5;
+
+                // Initialize reward system (custom config can be passed via conf.reward or just use defaults)
+                initReward(null);
                 this.refreshRewardDisplay();
             } catch (err) {
                 this.error = `${t("app.load_failed")}: ${err.message}`;
@@ -183,21 +175,12 @@ export default {
         },
         enterModule(module) {
             this.currentModule = module;
-            this.currentLesson = 0;
         },
-        exitLesson() {
-            this.currentLesson = null;
-        },
-        prevLesson() {
-            if (this.currentLesson > 0) this.currentLesson--;
-        },
-        nextLesson() {
-            if (this.currentLesson < this.currentModule.content.length - 1)
-                this.currentLesson++;
+        exitModule() {
+            this.currentModule = null;
         },
         finishModule() {
             this.currentModule = null;
-            this.currentLesson = null;
         },
     },
     mounted() {

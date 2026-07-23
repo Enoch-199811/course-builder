@@ -6,16 +6,20 @@
         "error_url_param": "請透過 URL 參數指定課程，例如: ?curCourse=samples/sample1/conf.json",
         "load_failed": "載入教程失敗"
     },
+    "module": {
+        "level_count": "{count} 個關卡"
+    },
     "lesson": {
         "back_to_module": "← 返回模組列表",
-        "lesson_x_of_y": "第 {index} 課 / 共 {total} 課",
+        "select_level": "選擇一個關卡",
+        "lesson_x_of_y": "第 {index} 關 / 共 {total} 關",
         "ready_hint": "準備好了嗎？點擊下方按鈕開始學習 👇",
         "start_learning": "開始學習 →",
         "previous_page": "← 上一頁",
         "next_page": "下一頁 →",
         "page_indicator": "{current} / {total}",
         "complete_module": "🎉 完成本模組",
-        "next_lesson": "下一課 →",
+        "next_level": "下一關 →",
         "intro_title": "第 {index} 課",
         "back": "← 返回"
     },

@@ -11,7 +11,6 @@
         <div v-if="shower.type === 'knowledge'" class="shower knowledge-shower">
             <div class="shower-header">
                 <span class="badge badge-knowledge">{{ t("shower.knowledge_badge") }}</span>
-                <h2 class="shower-name">{{ shower.name }}</h2>
             </div>
             <div class="knowledge-content">
                 <div
@@ -108,18 +107,15 @@ export default {
         renderMarkdown,
         checkAnswer() {
             if (!this.userAnswer.trim()) return;
-            // Normalize comparison: trim whitespace, ignore case
             const userAns = this.userAnswer.trim().toLowerCase();
             const correctAns = String(this.shower.answer).trim().toLowerCase();
             this.isCorrect = userAns === correctAns;
             this.answered = true;
 
-            // Reward: add score on correct answer
             if (this.isCorrect) {
                 addScore(this.scorePerCorrect);
                 this.$emit("score-changed", getScore());
 
-                // Show popup animation
                 this.scorePopup = true;
                 setTimeout(() => {
                     this.scorePopup = false;
@@ -133,7 +129,6 @@ export default {
     },
     watch: {
         shower() {
-            // Reset state when switching showers
             this.userAnswer = "";
             this.answered = false;
             this.isCorrect = false;
@@ -151,7 +146,6 @@ export default {
     position: relative;
 }
 
-/* Score popup */
 .score-popup {
     position: absolute;
     top: -10px;
@@ -219,11 +213,6 @@ export default {
 .badge-question {
     background: #fff3e0;
     color: #e65100;
-}
-
-.shower-name {
-    font-size: 20px;
-    color: #333;
 }
 
 .knowledge-content {

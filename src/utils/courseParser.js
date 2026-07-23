@@ -1,17 +1,32 @@
 /**
  * Universal Course Parser
- * Dynamically parses JSON course files
+ * Dynamically parses JSON course files following conf.json.md and index.json.md specs.
  *
  * conf.json format:
  * {
  *   "name": string,           // Course name
  *   "icon": string,           // Icon path prefix (supports ${projectRoot} placeholder)
- *   "index": string           // Course data filename (file name only, no path allowed!)
+ *   "index": string,          // Course data filename (file name only)
+ *   "encourge": number        // (Optional) Points per correct answer, default 5
  * }
  *
- * Usage: ?curCourse=examples/chinese/conf.json
- * curCourse value is the path of conf.json, relative to project root.
- * Project root = website root /, ${projectRoot} resolves to empty string.
+ * index.json format:
+ * [{
+ *   name: string,                  // Module name
+ *   introduction: string[],        // Module introduction (each element = one line)
+ *   content: [{                    // Levels array
+ *     name: string,                // Level name
+ *     introduction: string[],      // Level introduction (each element = one line)
+ *     content: [{                  // Shower units array
+ *       type: "knowledge",
+ *       content: string[]
+ *     }, {
+ *       type: "question",
+ *       question: string,
+ *       answer: string
+ *     }]
+ *   }]
+ * }]
  *
  * ════════════════════════════════════════════════════════
  * Security Policy:
@@ -22,30 +37,12 @@
  * 5. conf.json icon path is safely normalized
  * 6. All user input rendered to page is HTML-escaped (Vue's {{ }} auto-escapes)
  * ════════════════════════════════════════════════════════
- *
- * index.json format (course data):
- * [{
- *   name: string,           // module name
- *   icon: string,           // module icon path (supports ${icon} placeholder)
- *   description: string,    // module description
- *   content: [              // lessons array
- *     {
- *       introduction: string, // lesson introduction
- *       icon: string,         // lesson icon
- *       showers: [ ... ]
- *     }
- *   ]
- * }]
  */
 
-/**
- * Allowed course config directory prefixes
- */
+/** Allowed course config directory prefixes */
 const ALLOWED_COURSE_PREFIXES = ["examples/"];
 
-/**
- * Global icon base path, used to resolve ${icon} placeholder
- */
+/** Global icon base path, used to resolve ${icon} placeholder */
 let globalIconBasePath = "/resources/icons";
 
 /**
@@ -89,17 +86,14 @@ function assertPathSafe(path, fieldName) {
         throw new Error(`Permission Denied: ${fieldName} path is invalid`);
     }
 
-    // Check for path traversal (..)
     if (path.includes("..")) {
         throw new Error(`Permission Denied: ${fieldName} contains illegal path traversal`);
     }
 
-    // Check for absolute paths (also check Windows C:\ etc.)
     if (path.startsWith("/") || /^[A-Za-z]:[\\/]/i.test(path)) {
         throw new Error(`Permission Denied: ${fieldName} absolute paths not allowed`);
     }
 
-    // Check for null byte injection
     if (path.includes("\0")) {
         throw new Error(`Permission Denied: ${fieldName} contains illegal characters`);
     }
@@ -113,7 +107,6 @@ function assertPathSafe(path, fieldName) {
 function assertConfPathAllowed(confPath) {
     assertPathSafe(confPath, "curCourse");
 
-    // Must start with one of ALLOWED_COURSE_PREFIXES
     const allowed = ALLOWED_COURSE_PREFIXES.some((prefix) =>
         confPath.startsWith(prefix),
     );
@@ -123,18 +116,15 @@ function assertConfPathAllowed(confPath) {
         );
     }
 
-    // Must end with .json
     if (!confPath.endsWith(".json")) {
         throw new Error("Permission Denied: course config must be a .json file");
     }
 
-    // Must contain at least one subdirectory (not examples/conf.json, must be examples/xxx/conf.json)
     const parts = confPath.split("/");
     if (parts.length < 3) {
         throw new Error("Permission Denied: course config path has insufficient depth");
     }
 
-    // File name must be conf.json
     const fileName = parts[parts.length - 1];
     if (fileName !== "conf.json") {
         throw new Error("Permission Denied: course config file must be named conf.json");
@@ -153,17 +143,14 @@ function assertIndexFileSafe(indexFile) {
 
     assertPathSafe(indexFile, "index");
 
-    // Must not contain path separators
     if (indexFile.includes("/") || indexFile.includes("\\")) {
         throw new Error("Permission Denied: index field must not contain path");
     }
 
-    // Must be a .json file
     if (!indexFile.endsWith(".json")) {
         throw new Error("Permission Denied: index field must be a .json file");
     }
 
-    // Must not start with a dot (hidden file)
     if (indexFile.startsWith(".")) {
         throw new Error("Permission Denied: index field must not reference hidden files");
     }
@@ -175,7 +162,7 @@ function assertIndexFileSafe(indexFile) {
  * @throws {Error} if invalid
  */
 function assertIconPathSafe(iconPath) {
-    if (!iconPath || typeof iconPath !== "string") return; // Optional field
+    if (!iconPath || typeof iconPath !== "string") return;
     assertPathSafe(iconPath, "icon");
 }
 
@@ -199,38 +186,26 @@ export async function loadJSON(url) {
 
 /**
  * Load a course by its conf.json path
- * @param {string} confPath - Path to conf.json, relative to project root, e.g. "examples/chinese/conf.json"
+ * @param {string} confPath - Path to conf.json, relative to project root
  * @returns {Promise<{conf: object, modules: Array, courseDir: string}>}
  */
 export async function loadCourseByConf(confPath) {
-    // ═══════════════════════════════════
-    // Security Check 1: curCourse path validity
-    // ═══════════════════════════════════
     assertConfPathAllowed(confPath);
 
-    // 1. Load conf.json
     const conf = await loadJSON(confPath);
 
-    // ═══════════════════════════════════
-    // Security Check 2: conf.json field validity
-    // ═══════════════════════════════════
-    // index field: file name only, no path
     const indexFile = conf.index || "index.json";
     assertIndexFileSafe(indexFile);
 
-    // icon field: security check
     if (conf.icon) {
         assertIconPathSafe(conf.icon);
         const resolved = resolveProjectRoot(conf.icon);
         setIconBasePath(resolved);
     }
 
-    // 3. Get conf.json directory
     const lastSlash = confPath.lastIndexOf("/");
     const courseDir = lastSlash >= 0 ? confPath.substring(0, lastSlash) : "";
 
-    // 4. Load index.json (course data)
-    //    Note: index field only allows file names, so path is safe
     const indexUrl = courseDir ? `${courseDir}/${indexFile}` : indexFile;
     const modules = await loadJSON(indexUrl);
 
@@ -244,32 +219,25 @@ export async function loadCourseByConf(confPath) {
 export function getCurCourseFromURL() {
     const params = new URLSearchParams(window.location.search);
     const rawValue = params.get("curCourse");
-
     if (!rawValue) return null;
-
-    // Sanitize: trim whitespace
     return rawValue.trim();
 }
 
 /**
  * Render Markdown-formatted string as HTML (simplified version)
- * Note: When outputting via v-html, be mindful of XSS protection.
- * This function HTML-escapes first, then renders Markdown tokens.
+ * HTML-escapes first, then renders Markdown tokens.
  */
 export function renderMarkdown(md) {
     if (typeof md !== "string") return "";
     let html = md
-        // HTML escape first (prevent XSS)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#x27;")
-        // Then render Markdown tokens
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/\*(.+?)\*/g, "<em>$1</em>")
         .replace(/`([^`]+)`/g, "<code>$1</code>")
-        // Newlines
         .replace(/\n/g, "<br>");
     return html;
 }

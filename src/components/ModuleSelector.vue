@@ -19,7 +19,12 @@
                 </div>
                 <div class="module-info">
                     <h3 class="module-name">{{ mod.name }}</h3>
-                    <p class="module-desc">{{ mod.description }}</p>
+                    <p v-if="mod.introduction && mod.introduction.length > 0" class="module-desc">
+                        {{ mod.introduction[0] }}{{ mod.introduction.length > 1 ? '...' : '' }}
+                    </p>
+                    <p class="module-level-count">
+                        {{ t("module.level_count", { count: mod.content ? mod.content.length : 0 }) }}
+                    </p>
                 </div>
                 <div class="module-arrow">→</div>
             </div>
@@ -43,7 +48,6 @@ export default {
     methods: {
         t,
         cardStyle(index) {
-            // Wave effect: each card has different offset and delay
             const offset = index % 2 === 0 ? "translateY(0)" : "translateY(-8px)";
             const delay = index * 0.1;
             return {
@@ -161,6 +165,12 @@ export default {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+.module-level-count {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 4px;
 }
 
 .module-arrow {

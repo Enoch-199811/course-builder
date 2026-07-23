@@ -1,5 +1,6 @@
 {
-    "name": "🌟 Real Chinese — From Zero to Conversational",
+    "name": "Real Math — From Zero to Conversational",
     "icon": "${projectRoot}/examples/chinese/icons",
-    "index": "index.json"
+    "index": "index.json",
+    "encourge": 5
 }

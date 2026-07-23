@@ -6,16 +6,20 @@
         "error_url_param": "Please specify a course via URL parameter, e.g.: ?curCourse=examples/chinese/conf.json",
         "load_failed": "Failed to load course"
     },
+    "module": {
+        "level_count": "{count} level(s)"
+    },
     "lesson": {
         "back_to_module": "← Back to Modules",
-        "lesson_x_of_y": "Lesson {index} / {total}",
+        "select_level": "Select a Level",
+        "lesson_x_of_y": "Level {index} / {total}",
         "ready_hint": "Ready? Click the button below to start learning 👇",
         "start_learning": "Start Learning →",
         "previous_page": "← Previous",
         "next_page": "Next →",
         "page_indicator": "{current} / {total}",
         "complete_module": "🎉 Complete Module",
-        "next_lesson": "Next Lesson →",
+        "next_level": "Next Level →",
         "intro_title": "Lesson {index}",
         "back": "← Back"
     },

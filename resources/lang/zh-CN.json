@@ -6,16 +6,20 @@
         "error_url_param": "请通过 URL 参数指定课程，例如: ?curCourse=samples/sample1/conf.json",
         "load_failed": "加载教程失败"
     },
+    "module": {
+        "level_count": "{count} 个关卡"
+    },
     "lesson": {
         "back_to_module": "← 返回模块列表",
-        "lesson_x_of_y": "第 {index} 课 / 共 {total} 课",
+        "select_level": "选择一个关卡",
+        "lesson_x_of_y": "第 {index} 关 / 共 {total} 关",
         "ready_hint": "准备好了吗？点击下方按钮开始学习 👇",
         "start_learning": "开始学习 →",
         "previous_page": "← 上一页",
         "next_page": "下一页 →",
         "page_indicator": "{current} / {total}",
         "complete_module": "🎉 完成本模块",
-        "next_lesson": "下一课 →",
+        "next_level": "下一关 →",
         "intro_title": "第 {index} 课",
         "back": "← 返回"
     },
