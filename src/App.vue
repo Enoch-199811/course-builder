@@ -72,7 +72,7 @@
 </template>
 
 <script>
-import { loadCourseByConf, getCurCourseFromURL } from "./utils/courseParser.js";
+import { loadCourseByConf, getCurCourseFromURL, loadCourseDataSecure, getTokenFromURL } from "./utils/courseParser.js";
 import {
     t,
     switchLocale,
@@ -101,6 +101,7 @@ export default {
             currentTitleName: "",
             nextTitle: null,
             scorePerCorrect: 5,
+            urlToken: null,
         };
     },
     computed: {
@@ -150,7 +151,16 @@ export default {
             this.modules = [];
             this.courseTitle = "";
             try {
-                const { conf, modules } = await loadCourseByConf(confPath);
+                let conf, modules;
+                try {
+                    const result = await loadCourseDataSecure(confPath, this.urlToken);
+                    conf = result.conf;
+                    modules = result.modules;
+                } catch {
+                    const result = await loadCourseByConf(confPath);
+                    conf = result.conf;
+                    modules = result.modules;
+                }
                 this.courseTitle = conf.name || confPath;
                 this.modules = modules;
 
@@ -185,7 +195,9 @@ export default {
     },
     mounted() {
         const confPath = getCurCourseFromURL();
+        const urlToken = getTokenFromURL();
         if (confPath) {
+            this.urlToken = urlToken;
             this.loadCourse(confPath);
         } else {
             this.error = t("app.error_url_param");

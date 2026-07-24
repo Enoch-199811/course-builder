@@ -167,6 +167,38 @@ function assertIconPathSafe(iconPath) {
 }
 
 /**
+ * Try to load course data through the secure API first. Falls back to direct fetch
+ * in development or if API is unavailable.
+ * @param {string} confPath - The course path (e.g. "examples/chinese/conf.json")
+ * @param {string} [token] - Optional credential token for auth
+ * @returns {Promise<{conf: object, modules: Array, courseDir: string}>}
+ */
+let isSecureAPIAvailable = null;
+
+export async function loadCourseDataSecure(confPath, token) {
+    // Build API URL for secure course data
+    const apiBase = window.location.origin;
+    let url = `${apiBase}/api/course/data?path=${encodeURIComponent(confPath)}`;
+    if (token) {
+        url += `&token=${encodeURIComponent(token)}`;
+    }
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`API responded with ${response.status}`);
+        }
+        const data = await response.json();
+        isSecureAPIAvailable = true;
+        return data;
+    } catch (err) {
+        console.warn('Secure API unavailable, falling back to direct fetch:', err.message);
+        isSecureAPIAvailable = false;
+        throw err; // Re-throw so caller can fall back
+    }
+}
+
+/**
  * Load and parse JSON data from a URL
  * @param {string} url
  * @returns {Promise<any>}
@@ -221,6 +253,15 @@ export function getCurCourseFromURL() {
     const rawValue = params.get("curCourse");
     if (!rawValue) return null;
     return rawValue.trim();
+}
+
+/**
+ * Extract token from URL
+ * @returns {string|null}
+ */
+export function getTokenFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("token") || null;
 }
 
 /**
