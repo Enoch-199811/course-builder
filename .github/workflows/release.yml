@@ -1,0 +1,28 @@
+name: Release
+
+on:
+    push:
+        tags:
+            - "v*.*.*" # 推送以 v 开头的标签时触发
+    workflow_dispatch: # 也支持在网页上手动触发
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            # ... 这里插入你的构建步骤（安装依赖、编译等）...
+
+            - name: Install dependies
+              run: npm install
+
+            - name: Build Project
+              run: npm run build
+
+            - name: Upload binaries to Release
+              uses: softprops/action-gh-release@v2
+              with:
+                  files: dist/* # 把构建产物上传到 Release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,45 @@
+name: Deploy to GitHub Pages
+
+on:
+    push:
+        branches: ["main"] # 当推送到 main 分支时触发
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+jobs:
+    deploy:
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout 代码
+              uses: actions/checkout@v4
+
+            - name: 设置 Node.js 环境
+              uses: actions/setup-node@v3
+              with:
+                  node-version: "18"
+
+            - name: 安装依赖
+              run: npm install
+
+            # 这一步是关键：执行构建命令，生成 dist 文件夹
+            - name: 构建项目
+              run: npm run build
+
+            - name: 配置 Pages
+              uses: actions/configure-pages@v3
+
+            # 这一步是核心：直接上传 './dist' 文件夹
+            - name: 上传构建产物
+              uses: actions/upload-pages-artifact@v3
+              with:
+                  path: "./dist" # 指定 dist 目录作为部署源[citation:10][citation:4][citation:5]
+
+            - name: 部署到 GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v4
